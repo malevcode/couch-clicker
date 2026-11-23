@@ -1,13 +1,20 @@
 {
   "expo": {
-    "name": "tv-remote",
-    "slug": "tv-remote",
+    "name": "Couch Clicker",
+    "slug": "couch-clicker",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "Couch Clicker finds your TV on your Wi-Fi so it can send remote commands.",
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
+      },
+      "bundleIdentifier": "com.malevcode.couch-clicker"
     },
     "android": {
       "adaptiveIcon": {
