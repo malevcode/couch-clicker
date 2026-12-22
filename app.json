@@ -9,7 +9,7 @@
     "ios": {
       "supportsTablet": false,
       "infoPlist": {
-        "NSLocalNetworkUsageDescription": "Couch Clicker looks for your TV on your Wi-Fi network and sends it remote control commands. Nothing is sent outside your network.",
+        "NSLocalNetworkUsageDescription": "Couch Clicker looks for your TV on your Wi-Fi network and sends it remote control commands. Those commands stay on your network.",
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         },
@@ -17,7 +17,8 @@
         "NSMicrophoneUsageDescription": "Couch Clicker listens when you tap Talk to type, so it can type what you say on your TV.",
         "ITSAppUsesNonExemptEncryption": false
       },
-      "bundleIdentifier": "com.adammalev.couchclicker"
+      "bundleIdentifier": "com.adammalev.couchclicker",
+      "buildNumber": "4"
     },
     "android": {
       "adaptiveIcon": {

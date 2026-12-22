@@ -30,7 +30,7 @@ adds nothing to it.
 - Launch screen is the generated `SplashScreen.storyboard`.
 - `NSLocalNetworkUsageDescription` reworded to name the purpose plainly:
   "Couch Clicker looks for your TV on your Wi-Fi network and sends it remote
-  control commands. Nothing is sent outside your network."
+  control commands. Those commands stay on your network."
 - `ITSAppUsesNonExemptEncryption` set to `false`.
 - `supportsTablet` turned off. The app is portrait-only and has never been
   tested on an iPad, and claiming iPad support would both invite a layout

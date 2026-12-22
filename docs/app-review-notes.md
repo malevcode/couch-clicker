@@ -64,7 +64,7 @@ button, it sends one request to the TV's address. iOS requires
 NSLocalNetworkUsageDescription for both. The usage string shown to the user is:
 
   "Couch Clicker looks for your TV on your Wi-Fi network and sends it remote
-  control commands. Nothing is sent outside your network."
+  control commands. Those commands stay on your network."
 
 VOICE TYPING, AND THE ONE WAY DATA CAN LEAVE THE DEVICE
 
