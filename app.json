@@ -15,10 +15,11 @@
         },
         "NSSpeechRecognitionUsageDescription": "Couch Clicker turns your speech into text to type on your TV.",
         "NSMicrophoneUsageDescription": "Couch Clicker listens when you tap Talk to type, so it can type what you say on your TV.",
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSPhotoLibraryUsageDescription": "Couch Clicker does not use your photo library. This notice is required because a framework the app is built with contains photo library code that Couch Clicker never calls."
       },
       "bundleIdentifier": "com.adammalev.couchclicker",
-      "buildNumber": "4"
+      "buildNumber": "5"
     },
     "android": {
       "adaptiveIcon": {

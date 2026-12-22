@@ -99,7 +99,27 @@ usage, so here is precisely how it works.
 - There is no AppTrackingTransparency prompt and no advertising identifier, and
   voice typing does not change that.
 
-ABOUT THE SELF-SIGNED CERTIFICATE HELPER
+ABOUT THE WHY THERE IS A PHOTO LIBRARY PURPOSE STRING
+
+Info.plist declares NSPhotoLibraryUsageDescription, and the app never asks for
+photos, so we would rather explain it here than have it look like a leftover.
+
+Build 4 was rejected during processing with ITMS-90683, which requires that
+string because something in the binary references the photo library API. The
+reference comes from React Native's own prebuilt core (React-Core-prebuilt),
+not from any code in this app. Apple's own message says the string is required
+even when the app does not use the API. We added it rather than ship a binary
+that cannot be processed.
+
+The string says so plainly, so that if iOS ever did show it the user would not
+be misled: "Couch Clicker does not use your photo library. This notice is
+required because a framework the app is built with contains photo library code
+that Couch Clicker never calls."
+
+Couch Clicker has no photo picker, no camera, no image upload, and no code path
+that reads the photo library.
+
+SELF-SIGNED CERTIFICATE HELPER
 
 Fire TV devices serve their local remote-control API over HTTPS using a
 self-signed certificate, which iOS refuses by default. The app contains a small
