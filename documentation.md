@@ -53,3 +53,12 @@ npx expo run:ios        # needs a Mac with Xcode
 - 2026-11-16: Inspected a TV remote app on the App Store (feature list only, no code or art copied). Built an original Expo app, "Couch Clicker", with Roku control: buttons, trackpad, keyboard, auto-find, saved TV. Type-checked.
 - 2026-11-23: Added Samsung (Tizen) support and brand auto-detect. Insignia Roku TVs covered by Roku support; Insignia Fire TV not yet.
 - 2026-11-23: Added Fire TV (Insignia Fire TV Edition) with PIN pairing and a Swift TLS helper. Type-checked only, Swift unverified.
+
+## Summarize (2026-11-29)
+- Added "Vibrate on tap" On/Off in Customize. Off means the phone never buzzes when you press a button.
+- Added "Talk to type" on the Keyboard tab. The phone listens, turns your voice into words, and types them on the TV. It uses the phone's built-in speech tool (expo-speech-recognition), so no account and no cost.
+- Fire TV typing uses a community-documented address that is not tested on real hardware yet.
+- Fire TV volume still does not work: the remote service Amazon's phone app uses has no volume command. Real volume needs a different connection (ADB), not built.
+- (2026-12-06) Vibrate On/Off is now a button at the top of the remote. The Keyboard tab became "Type + Talk" with a big "Tap and talk" button at the top, so the on-screen keyboard cannot hide it. Sponsor buttons moved below the first screen, so you scroll down to see them.
+- (2026-12-06) Connect screen: after "Find my TV" it shows your phone's address, each TV found with a "Copy IP" button, and a "Paste copied address" button for the manual box. Fire TV search waits longer so a slow TV is less likely to be missed.
+- (2026-12-14) Vibration now has four levels (Off, Light, Medium, Strong) using the phone's real haptic motor. Tap "Vibrate:" at the top of the remote to cycle. Power on from sleep now waits up to about 12 seconds for the TV to wake up and tells you if it did not answer. Fire TV volume buttons now show a short message instead of doing nothing silently. A small "build" label shows which version is installed.

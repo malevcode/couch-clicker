@@ -3,13 +3,13 @@
 
 import { press as rokuPress, typeChar as rokuChar, probe as rokuProbe, RokuKey } from './roku';
 import { samsungPress, samsungText, samsungProbe } from './samsung';
-import { firetvPress, firetvProbe } from './firetv';
+import { firetvPress, firetvProbe, firetvText } from './firetv';
 
 export type Key = RokuKey;
 export type Brand = 'roku' | 'samsung' | 'firetv';
 export type Tv = { brand: Brand; ip: string; name: string };
 
-export async function pressKey(tv: Tv, key: Key): Promise<void> {
+export async function pressKey(tv: Tv, key: Key): Promise<string | void> {
   if (tv.brand === 'roku') return rokuPress(tv.ip, key);
   if (tv.brand === 'firetv') return firetvPress(tv.ip, key);
   return samsungPress(tv.ip, key);
@@ -21,7 +21,7 @@ export async function typeText(tv: Tv, fullText: string, added: string): Promise
     for (const ch of added) await rokuChar(tv.ip, ch);
     return;
   }
-  if (tv.brand === 'firetv') return; // typing endpoint not known yet
+  if (tv.brand === 'firetv') return firetvText(tv.ip, fullText); // experimental
   return samsungText(tv.ip, fullText);
 }
 
@@ -30,14 +30,14 @@ export async function probeTv(ip: string, ms = 700): Promise<Tv | null> {
   if (roku) return { brand: 'roku', ip, name: roku };
   if (samsung) return { brand: 'samsung', ip, name: samsung };
   // Fire TV last, because it is the loosest check (any answer on port 8009).
-  const fire = await firetvProbe(ip, ms);
+  const fire = await firetvProbe(ip, Math.max(ms, 1500));
   if (fire) return { brand: 'firetv', ip, name: fire };
   return null;
 }
 
 export async function scanTvs(prefix: string): Promise<Tv[]> {
   const found: Tv[] = [];
-  const BATCH = 30;
+  const BATCH = 20;
   for (let start = 1; start <= 254; start += BATCH) {
     const jobs: Promise<void>[] = [];
     for (let i = start; i < start + BATCH && i <= 254; i++) {

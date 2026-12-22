@@ -80,9 +80,51 @@ export async function firetvVerifyPin(ip: string, pin: string): Promise<boolean>
   return false;
 }
 
-export async function firetvPress(ip: string, key: string): Promise<void> {
+let sentSleep = false;
+
+// Any answer from port 8080 (even an error page) means the TV is awake and listening.
+async function awake(ip: string): Promise<boolean> {
+  try { await raw(`https://${ip}:8080/`, 'GET', {}, null, 2); return true; } catch { return false; }
+}
+
+// Experimental: community docs say the TV takes whole-text updates at /v1/FireTV/keyboard.
+export async function firetvText(ip: string, text: string): Promise<void> {
   const token = (await AsyncStorage.getItem(tokenKey(ip))) ?? undefined;
   if (!token) return;
+  await api(ip, '/v1/FireTV/keyboard', { text }, token);
+}
+
+export async function firetvPress(ip: string, key: string): Promise<string | void> {
+  const token = (await AsyncStorage.getItem(tokenKey(ip))) ?? undefined;
+  if (!token) return;
+
+  // Volume is not part of the Fire TV remote service.
+  if (key === 'VolumeUp' || key === 'VolumeDown' || key === 'VolumeMute') {
+    return 'Fire TV cannot change volume from an app. Use the TV remote for volume.';
+  }
+
+  // Power is a toggle: sleep when awake, wake when asleep.
+  if (key === 'PowerOff') {
+    if (sentSleep || !(await awake(ip))) {
+      // Poke the remote service awake, then wait up to about 12 seconds for it to answer.
+      let up = false;
+      for (let i = 0; i < 6 && !up; i++) {
+        await wake(ip);
+        for (let j = 0; j < 3 && !up; j++) {
+          up = await awake(ip);
+          if (!up) await sleep(700);
+        }
+      }
+      if (!up) return 'The TV did not answer. It may be fully powered down. Try the TV remote once, then try again.';
+      await api(ip, '/v1/FireTV?action=home', undefined, token); // a key press wakes the screen
+      sentSleep = false;
+    } else {
+      await api(ip, '/v1/FireTV?action=sleep', undefined, token);
+      sentSleep = true;
+    }
+    return;
+  }
+  sentSleep = false;
 
   if (key === 'Play' || key === 'InstantReplay') {
     await api(ip, '/v1/media?action=play', undefined, token);

@@ -1,15 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator, Pressable, SafeAreaView, StyleSheet, Text, TextInput, Vibration, View,
+  ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View,
   PanResponder,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as Network from 'expo-network';
+import * as Clipboard from 'expo-clipboard';
+import * as Haptics from 'expo-haptics';
+import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Tv, Key, pressKey, typeText, probeTv, scanTvs } from './src/tv';
+import { RemoteLayout, Customize } from './src/Layouts';
+import { BUZZ_NAMES, DEFAULT_PREFS, Prefs, loadPrefs, savePrefs } from './src/settings';
 import { firetvHasToken, firetvShowPin, firetvVerifyPin } from './src/firetv';
 
 const SAVED_KEY = 'tv_ip';
+const BUILD = 'build 2026-12-14a';
+const STYLES = [Haptics.ImpactFeedbackStyle.Light, Haptics.ImpactFeedbackStyle.Light, Haptics.ImpactFeedbackStyle.Medium, Haptics.ImpactFeedbackStyle.Heavy];
 const ACCENT = '#FF7A1A';
 const BG = '#121212';
 const KEY_BG = '#242424';
@@ -21,13 +28,10 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('remote');
 
   useEffect(() => {
-    AsyncStorage.getItem(SAVED_KEY).then(async (saved) => {
+    // Trust the saved TV. Do not re-check it, a sleeping TV would look "gone".
+    AsyncStorage.getItem(SAVED_KEY).then((saved) => {
       if (!saved) return;
-      try {
-        const old: Tv = JSON.parse(saved);
-        const found = await probeTv(old.ip, 1500);
-        if (found) setTv(found);
-      } catch { /* ignore bad saved data */ }
+      try { setTv(JSON.parse(saved) as Tv); } catch { /* ignore bad saved data */ }
     });
   }, []);
 
@@ -60,6 +64,15 @@ function Connect({ onConnect }: { onConnect: (tv: Tv) => void }) {
   const [msg, setMsg] = useState('Phone and TV must be on the same Wi-Fi.');
   const [pairing, setPairing] = useState<Tv | null>(null);
   const [pin, setPin] = useState('');
+  const [phoneIp, setPhoneIp] = useState('');
+  const [copied, setCopied] = useState('');
+
+  const copyIp = async (ip: string) => {
+    await Clipboard.setStringAsync(ip);
+    setCopied(ip);
+    setTimeout(() => setCopied(''), 2000);
+  };
+  const pasteIp = async () => setManual((await Clipboard.getStringAsync()).trim());
 
   // Fire TV needs a one-time PIN. Everything else connects right away.
   const choose = async (tv: Tv) => {
@@ -86,8 +99,9 @@ function Connect({ onConnect }: { onConnect: (tv: Tv) => void }) {
     setResults([]);
     setMsg('Looking for TVs...');
     try {
-      const phoneIp = await Network.getIpAddressAsync();
-      const prefix = phoneIp.split('.').slice(0, 3).join('.');
+      const myIp = await Network.getIpAddressAsync();
+      setPhoneIp(myIp);
+      const prefix = myIp.split('.').slice(0, 3).join('.');
       const found = await scanTvs(prefix);
       setResults(found);
       setMsg(found.length ? 'Tap your TV.' : 'No TV found. Type the TV address below.');
@@ -105,19 +119,27 @@ function Connect({ onConnect }: { onConnect: (tv: Tv) => void }) {
   };
 
   return (
-    <View style={s.connectBox}>
+    <ScrollView contentContainerStyle={s.connectBox} keyboardShouldPersistTaps="handled">
       <Text style={s.title}>Couch Clicker</Text>
+      <Text style={{ color: '#555', fontSize: 11, marginTop: -6, marginBottom: 8 }}>{BUILD}</Text>
       <Text style={s.sub}>{msg}</Text>
 
       <Pressable style={s.bigBtn} onPress={runScan} disabled={scanning}>
         {scanning ? <ActivityIndicator color="#fff" /> : <Text style={s.bigBtnText}>Find my TV</Text>}
       </Pressable>
 
+      {phoneIp !== '' && <Text style={[s.sub, { marginTop: 10, marginBottom: 0 }]}>Your phone is on {phoneIp}. Scanned {phoneIp.split('.').slice(0, 3).join('.')}.1 to .254</Text>}
+
       {results.map((r) => (
-        <Pressable key={r.ip} style={s.tvRow} onPress={() => choose(r)}>
-          <Text style={s.tvRowName}>{r.name}</Text>
-          <Text style={s.tvRowIp}>{r.brand === 'roku' ? 'Roku' : r.brand === 'samsung' ? 'Samsung' : 'Fire TV'}  {r.ip}</Text>
-        </Pressable>
+        <View key={r.ip} style={[s.tvRow, { flexDirection: 'row', alignItems: 'center' }]}>
+          <Pressable style={{ flex: 1 }} onPress={() => choose(r)}>
+            <Text style={s.tvRowName}>{r.name}</Text>
+            <Text style={s.tvRowIp}>{r.brand === 'roku' ? 'Roku' : r.brand === 'samsung' ? 'Samsung' : 'Fire TV'}  {r.ip}</Text>
+          </Pressable>
+          <Pressable onPress={() => copyIp(r.ip)} style={{ paddingVertical: 8, paddingLeft: 12 }}>
+            <Text style={s.link}>{copied === r.ip ? 'Copied' : 'Copy IP'}</Text>
+          </Pressable>
+        </View>
       ))}
 
       {pairing && (
@@ -147,10 +169,17 @@ function Connect({ onConnect }: { onConnect: (tv: Tv) => void }) {
         autoCapitalize="none"
         autoCorrect={false}
       />
+      <Pressable style={s.smallBtn} onPress={pasteIp}>
+        <Text style={s.smallBtnText}>Paste copied address</Text>
+      </Pressable>
       <Pressable style={s.smallBtn} onPress={tryManual}>
         <Text style={s.smallBtnText}>Connect</Text>
       </Pressable>
-    </View>
+
+      <Text style={{ color: '#666', fontSize: 12, marginTop: 28 }}>
+        Couch Clicker is an independent app and is not affiliated with or endorsed by any TV maker. Brand names are used only to say which TVs it works with.
+      </Text>
+    </ScrollView>
   );
 }
 
@@ -158,31 +187,74 @@ function Remote(props: {
   tv: Tv; tab: Tab; setTab: (t: Tab) => void; onForget: () => void;
 }) {
   const { tv, tab, setTab, onForget } = props;
+  const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
+  const [custom, setCustom] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const [notice, setNotice] = useState('');
+  useEffect(() => { loadPrefs().then(setPrefs); }, []);
+  const update = (p: Partial<Prefs>) => {
+    const next = { ...prefs, ...p };
+    setPrefs(next);
+    savePrefs(next);
+  };
   const tap = useCallback((k: Key) => {
-    Vibration.vibrate(8);
-    pressKey(tv, k).catch(() => {});
-  }, [tv]);
+    if (prefs.buzz > 0) Haptics.impactAsync(STYLES[prefs.buzz]).catch(() => {});
+    pressKey(tv, k)
+      .then((msg) => { if (msg) { setNotice(msg); setTimeout(() => setNotice(''), 4000); } })
+      .catch(() => {});
+  }, [tv, prefs.buzz]);
 
   return (
     <View style={s.remote}>
       <View style={s.header}>
         <Text style={s.tvName} numberOfLines={1}>{tv.name}</Text>
-        <Pressable onPress={onForget}><Text style={s.link}>Change TV</Text></Pressable>
+        <View style={{ flexDirection: 'row', gap: 14 }}>
+          <Pressable onPress={() => {
+            const next = (prefs.buzz + 1) % BUZZ_NAMES.length;
+            update({ buzz: next });
+            if (next > 0) Haptics.impactAsync(STYLES[next]).catch(() => {});
+          }}>
+            <Text style={s.link}>Vibrate: {BUZZ_NAMES[prefs.buzz]}</Text>
+          </Pressable>
+          <Pressable onPress={() => setCustom(!custom)}><Text style={s.link}>{custom ? 'Done' : 'Customize'}</Text></Pressable>
+          <Pressable onPress={onForget}><Text style={s.link}>Change TV</Text></Pressable>
+        </View>
       </View>
+
+      {notice !== '' && <Text style={[s.sub, { color: '#FFB74D', marginBottom: 8 }]}>{notice}</Text>}
+      <Text style={{ color: '#555', fontSize: 11, marginBottom: 6 }}>{BUILD}</Text>
+
+      {custom ? (
+        <ScrollView scrollEnabled={!locked} showsVerticalScrollIndicator={false}>
+          <Customize prefs={prefs} update={update} lock={setLocked} />
+        </ScrollView>
+      ) : (
+      <>
 
       <View style={s.tabs}>
         {(['remote', 'pad', 'type'] as Tab[]).map((t) => (
           <Pressable key={t} style={[s.tab, tab === t && s.tabOn]} onPress={() => setTab(t)}>
             <Text style={[s.tabText, tab === t && s.tabTextOn]}>
-              {t === 'remote' ? 'Remote' : t === 'pad' ? 'Trackpad' : 'Keyboard'}
+              {t === 'remote' ? 'Remote' : t === 'pad' ? 'Trackpad' : 'Type + Talk'}
             </Text>
           </Pressable>
         ))}
       </View>
 
-      {tab === 'remote' && <Buttons tap={tap} />}
+      {tab === 'remote' && (
+        <RemoteLayout
+          tap={tap}
+          brand={tv.brand}
+          layout={prefs.layout === 'auto' ? tv.brand : prefs.layout}
+          custom={prefs.custom}
+          accent={prefs.accent}
+          words={prefs.words}
+        />
+      )}
       {tab === 'pad' && <Trackpad tap={tap} />}
       {tab === 'type' && <Typer tv={tv} tap={tap} />}
+      </>
+      )}
     </View>
   );
 }
@@ -264,6 +336,9 @@ function Trackpad({ tap }: { tap: (k: Key) => void }) {
 
 function Typer({ tv, tap }: { tv: Tv; tap: (k: Key) => void }) {
   const [text, setText] = useState('');
+  const [listening, setListening] = useState(false);
+  const [voiceMsg, setVoiceMsg] = useState('');
+  const [heard, setHeard] = useState('');
   const prev = useRef('');
 
   const onChange = (next: string) => {
@@ -273,20 +348,50 @@ function Typer({ tv, tap }: { tv: Tv; tap: (k: Key) => void }) {
       const added = next.slice(old.length);
       typeText(tv, next, added).catch(() => {});
     } else if (next.length < old.length) {
-      if (tv.brand === 'samsung') typeText(tv, next, '').catch(() => {});
+      if (tv.brand === 'samsung' || tv.brand === 'firetv') typeText(tv, next, '').catch(() => {});
       else for (let i = 0; i < old.length - next.length; i++) tap('Backspace');
     }
     prev.current = next;
     setText(next);
   };
 
+  // Voice: when the phone finishes hearing you, type what it heard on the TV.
+  useSpeechRecognitionEvent('result', (e) => {
+    if (!e.isFinal) return;
+    const said = (e.results[0]?.transcript ?? '').trim().toLowerCase();
+    if (said) setHeard(said);
+    if (said) onChange(prev.current ? `${prev.current} ${said}` : said);
+  });
+  useSpeechRecognitionEvent('end', () => setListening(false));
+  useSpeechRecognitionEvent('error', (e) => {
+    setListening(false);
+    if (e.error === 'no-speech') setVoiceMsg('Did not hear anything. Tap and try again.');
+    else if (e.error !== 'aborted') setVoiceMsg(`Voice problem (${e.error}). Check mic and speech permissions in Settings.`);
+  });
+
+  const toggleMic = async () => {
+    if (listening) { ExpoSpeechRecognitionModule.stop(); return; }
+    setVoiceMsg('');
+    setHeard('');
+    const perm = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+    if (!perm.granted) { setVoiceMsg('Allow microphone and speech recognition in Settings to use voice.'); return; }
+    setListening(true);
+    ExpoSpeechRecognitionModule.start({ lang: 'en-US', interimResults: false, continuous: false });
+  };
+
   return (
-    <View style={{ flex: 1 }}>
+    <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled">
       <Text style={s.sub}>
         {tv.brand === 'firetv'
-          ? 'Typing is not available for Fire TV yet.'
-          : 'Open a search box on the TV, then type here.'}
+          ? 'Open a search box on the TV first. Fire TV typing is experimental.'
+          : 'Open a search box on the TV first.'}
       </Text>
+      <Pressable onPress={toggleMic} style={[s.bigBtn, listening && { backgroundColor: '#C62828' }]}>
+        <Text style={s.bigBtnText}>{listening ? 'Listening... tap to stop' : 'Tap and talk'}</Text>
+      </Pressable>
+      {heard !== '' && <Text style={[s.sub, { marginTop: 10 }]}>Heard: {heard}</Text>}
+      {voiceMsg !== '' && <Text style={[s.sub, { marginTop: 10 }]}>{voiceMsg}</Text>}
+      <Text style={[s.sub, { marginTop: 18, marginBottom: 8 }]}>Or type it:</Text>
       <TextInput
         style={s.input}
         value={text}
@@ -295,18 +400,17 @@ function Typer({ tv, tap }: { tv: Tv; tap: (k: Key) => void }) {
         placeholderTextColor="#777"
         autoCapitalize="none"
         autoCorrect={false}
-        autoFocus
       />
-      <View style={s.row}>
+      <View style={[s.row, { marginTop: 12 }]}>
         <KeyBtn label="Search" onPress={() => tap('Enter')} accent />
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: BG, paddingTop: 40 },
-  connectBox: { flex: 1, padding: 24 },
+  connectBox: { padding: 24, paddingBottom: 60 },
   title: { color: '#fff', fontSize: 34, fontWeight: '900', marginBottom: 8 },
   sub: { color: '#aaa', fontSize: 15, marginBottom: 16 },
   bigBtn: { backgroundColor: ACCENT, borderRadius: 14, paddingVertical: 18, alignItems: 'center' },

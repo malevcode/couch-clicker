@@ -7,14 +7,17 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "infoPlist": {
-        "NSLocalNetworkUsageDescription": "Couch Clicker finds your TV on your Wi-Fi so it can send remote commands.",
+        "NSLocalNetworkUsageDescription": "Couch Clicker looks for your TV on your Wi-Fi network and sends it remote control commands. Nothing is sent outside your network.",
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
-        }
+        },
+        "NSSpeechRecognitionUsageDescription": "Couch Clicker turns your speech into text to type on your TV.",
+        "NSMicrophoneUsageDescription": "Couch Clicker listens when you tap Talk to type, so it can type what you say on your TV.",
+        "ITSAppUsesNonExemptEncryption": false
       },
-      "bundleIdentifier": "com.malevcode.couch-clicker"
+      "bundleIdentifier": "com.adammalev.couchclicker"
     },
     "android": {
       "adaptiveIcon": {
@@ -23,10 +26,23 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
+      "package": "com.adammalev.couchclicker"
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Couch Clicker listens when you tap Talk to type, so it can type what you say on your TV.",
+          "speechRecognitionPermission": "Couch Clicker turns your speech into text to type on your TV."
+        }
+      ]
+    ]
   }
 }
