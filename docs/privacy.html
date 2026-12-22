@@ -6,21 +6,15 @@ body { font-family: -apple-system, sans-serif; max-width: 640px; margin: 40px au
        background: #121212; color: #f2ece2; line-height: 1.6; }
 h1 { color: #FF7A1A; }
 a { color: #5b9bd5; }
-.note { border-left: 3px solid #FF7A1A; padding-left: 14px; }
 </style></head>
 <body>
 <h1>Privacy</h1>
 <p><em>Last updated: 22 December 2026</em></p>
 
-<p>Couch Clicker has no server, no account, and no login. We collect nothing, we
-store nothing about you, and there is no analytics and no advertising network in
-the app.</p>
-
-<p class="note">One part of the app is an exception worth reading before you use
-it: <strong>Talk to type</strong>. It uses Apple's speech recognition, which may
-send what you say to Apple to be turned into text. It is optional, it runs only
-while you are actively using it, and the <a href="#voice">Talk to type</a>
-section below explains exactly what happens.</p>
+<p>Couch Clicker does not collect, store, or send your data anywhere. There is no
+server, no account, and no login. No analytics, no advertising, nothing that
+tracks you. Nothing you do in the app leaves your phone and your own Wi-Fi
+network, and that includes your voice.</p>
 
 <h2>What stays on your phone</h2>
 <p>The app saves two things, in its own private storage on your phone:</p>
@@ -40,49 +34,45 @@ button, the app sends that one command straight from your phone to your TV.</p>
 us, and we never see it, because there is nothing of ours for it to pass
 through.</p>
 
-<h2 id="voice">Talk to type, and what Apple does with your voice</h2>
+<h2 id="voice">Talk to type</h2>
 
 <p>On the Keyboard tab there is a button that reads <strong>Tap and talk</strong>.
-If you tap it, the app turns on the microphone, listens for one phrase, turns
-that phrase into text, and types the text on your TV. We want to be plain about
-where that happens, because it is the only part of Couch Clicker that can involve
-anything outside your home network.</p>
+If you tap it, the app listens for one phrase, turns that phrase into text, and
+types the text on your TV. People reasonably assume a voice feature means a
+recording going off to some company's servers, so here is exactly what this one
+does.</p>
 
-<p>The app does not do the speech recognition itself. It hands the job to the
-speech recognition built into iOS, the same one behind dictation on the system
-keyboard. <strong>iOS decides whether to transcribe your speech on the device or
-to send the audio to Apple's servers to be transcribed there, and on many devices
-and languages it sends it to Apple.</strong> When that happens, what you said
-leaves your phone and goes to Apple. What Apple does with it is governed by
-Apple's own privacy policy, not by this one. Apple describes its handling of
-speech data at
-<a href="https://www.apple.com/legal/privacy/data/en/ask-siri-dictation/">apple.com/legal/privacy/data/en/ask-siri-dictation</a>.</p>
+<p><strong>Your voice is transcribed on your iPhone, and the audio never leaves
+it.</strong> The app asks iOS for on-device speech recognition specifically, the
+kind that runs on the phone's own hardware with no network involved. We do not
+send your voice to us, because there is no server of ours to send it to, and we
+do not let it go to Apple either.</p>
 
-<p>What we can tell you about our side of it:</p>
+<p>Some iPhones cannot do on-device recognition for a given language. When that
+happens the app tells you so and asks you to use the keyboard instead.
+<strong>It does not quietly transcribe your voice over the internet as a
+fallback.</strong> There is no fallback. That is a deliberate choice in the
+code: if your voice cannot stay on the phone, the feature stops rather than
+breaking the promise on this page.</p>
+
+<p>The rest of it:</p>
 <ul>
-<li><strong>It never runs unless you ask it to.</strong> The microphone is off
-    until you tap "Tap and talk", and the app stops listening as soon as you
-    finish a phrase or tap the button again. It does not listen in the
-    background and it does not listen while you are on any other tab.</li>
+<li><strong>The microphone is off until you tap the button</strong>, and the app
+    stops listening as soon as you finish a phrase or tap it again. It does not
+    listen in the background and it does not listen on any other tab.</li>
 <li><strong>iOS asks your permission first</strong>, for the microphone and for
     speech recognition separately, the first time you use it. If you say no, the
-    feature simply does not work and the rest of the app is unaffected.</li>
+    feature does not work and the rest of the app is unaffected.</li>
+<li><strong>No recording is kept.</strong> The audio is not written to a file and
+    not saved. The text it produces is shown on screen, sent to your TV on your
+    own network, and forgotten when you leave the screen.</li>
 <li><strong>You never have to use it.</strong> The text box underneath does the
-    same job with the keyboard, and nothing about it touches the microphone or
-    Apple's servers.</li>
-<li><strong>We do not receive your audio or your transcript.</strong> Neither one
-    is sent to us, because there is no "us" to send it to: no server, no
-    analytics, no logging. The text that comes back is shown on screen, sent to
-    your TV on your own network, and then forgotten. The app does not save it.</li>
+    same job from the keyboard.</li>
 <li><strong>Your TV sees the text.</strong> That is the point of the feature: the
-    words you spoke are typed into whatever box is open on the TV, usually a
-    search box. Your TV and the app running on it handle that text the way they
-    would handle anything typed with a physical remote, under their own privacy
-    policies.</li>
+    words are typed into whatever box is open on the TV, usually a search box.
+    Your TV handles that text the way it handles anything typed with a physical
+    remote, under its own privacy policy.</li>
 </ul>
-
-<p>If you would rather no audio ever left your phone, do not use Talk to type.
-Everything else in Couch Clicker stays on your home network.</p>
 
 <h2>Sponsored buttons</h2>
 <p>The remote carries a few buttons marked <strong>Sponsored</strong>. They are
@@ -97,15 +87,10 @@ applies to what you do there, the same as any link you tap anywhere else.</p>
 <h2>Deleting your data</h2>
 <p>Tapping "Change TV" in the app forgets the saved TV. Deleting the app removes
 everything the app has stored, the same way removing any app does. There is
-nothing of ours anywhere else to delete, because nothing is ever sent to us. Any
-speech data Apple holds is held by Apple, and you manage it in iOS under
-Settings > Privacy and Security > Analytics and Improvements, and under
-Settings > Siri.</p>
+nothing anywhere else to delete, because nothing ever left your phone.</p>
 
 <h2>Children</h2>
-<p>Couch Clicker does not collect data from anyone, including children. Talk to
-type passes speech to Apple as described above, and like every other part of the
-app it is optional and off until tapped.</p>
+<p>Couch Clicker does not collect data from anyone, including children.</p>
 
 <h2>Trademarks</h2>
 <p>Couch Clicker is an independent app. It is not affiliated with or endorsed by any

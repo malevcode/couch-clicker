@@ -14,17 +14,14 @@ WHAT THE APP DOES
 
 Couch Clicker is a TV remote. It replaces the physical remote for a television
 the user already owns, on the Wi-Fi network the user is already on. There is no
-account, no login, no sign-up, and no server of ours anywhere.
+account, no login, no sign-up, and no server of ours anywhere. The app makes no
+requests to the internet at all: every request it sends goes to one device on
+the user's own local network, the TV.
 
-Every network request the app itself makes goes to one device on the user's own
-local network, the TV. The app has no backend and contacts no server of ours,
-because there is none.
-
-There is one feature that can result in data leaving the device, and we would
-rather flag it here than have you find it: the optional "Tap and talk" button on
-the Keyboard tab. It calls Apple's own speech recognition (SFSpeechRecognizer,
-via the expo-speech-recognition module), which may transcribe the audio on
-Apple's servers rather than on the device. Details under VOICE TYPING below.
+The app does use the microphone, for optional voice typing on the Keyboard tab.
+That runs entirely on the device and sends no audio anywhere, which is enforced
+in code rather than left to chance. Details under VOICE TYPING below, since the
+permission prompt will otherwise raise the question.
 
 HOW TO TEST IT (please read, a TV is needed)
 
@@ -64,43 +61,43 @@ button, it sends one request to the TV's address. iOS requires
 NSLocalNetworkUsageDescription for both. The usage string shown to the user is:
 
   "Couch Clicker looks for your TV on your Wi-Fi network and sends it remote
-  control commands. Those commands stay on your network."
+  control commands. Nothing is sent outside your network."
 
-VOICE TYPING, AND THE ONE WAY DATA CAN LEAVE THE DEVICE
+VOICE TYPING IS ON-DEVICE ONLY
 
-The Keyboard tab has a button reading "Tap and talk". It records one spoken
-phrase, turns it into text, and sends that text to the TV as keystrokes. This is
-the only part of the app that can involve anything beyond the local network, so
-here is exactly what it does.
+The Keyboard tab has a button reading "Tap and talk". It listens for one spoken
+phrase, turns it into text on the device, and sends that text to the TV as
+keystrokes. It is the reason the app declares microphone and speech recognition
+usage, so here is precisely how it works.
 
-- The app does no speech recognition of its own and bundles no recognition
-  engine. It calls Apple's Speech framework through the expo-speech-recognition
-  module. The call site is the toggleMic function in App.tsx.
-- We do not set requiresOnDeviceRecognition, so it takes the framework default
-  of false. That means iOS may send the audio to Apple's servers to transcribe
-  it, and on many devices and languages it does. We are not claiming this is
-  on-device only, because it is not.
-- Apple's handling of that audio is covered by Apple's privacy policy. The app
-  receives only the resulting transcript back from the framework.
+- The app calls Apple's Speech framework (through expo-speech-recognition) and
+  sets requiresOnDeviceRecognition to true. SFSpeechRecognizer therefore
+  transcribes on the device and performs no network request. The call site is
+  the toggleMic function in App.tsx.
+- If the device cannot do on-device recognition for the requested locale, the
+  recognizer refuses before any audio is captured, and the app shows this
+  message: "This iPhone cannot turn speech into text on its own for English,
+  and Couch Clicker will not send your voice anywhere else. Type it with the
+  keyboard below instead."
+- There is deliberately no fallback to network-based recognition. The app would
+  rather turn the feature off than send a user's voice off the device. This is
+  a one-line decision in App.tsx and it is commented as such, so it is easy to
+  verify in the public source.
+- No audio is recorded to a file, stored, or transmitted. The resulting text is
+  displayed, sent to the TV over the local network, and held in component state
+  only until the user leaves the screen.
+- The microphone is off until the user taps the button, and recognition starts
+  with continuous: false, so it stops after a single phrase. There is no
+  background listening.
+- The feature is optional. The text field directly below it does the same job
+  from the keyboard.
 - Both usage strings are declared and shown to the user:
   NSMicrophoneUsageDescription is "Couch Clicker listens when you tap Talk to
   type, so it can type what you say on your TV." and
   NSSpeechRecognitionUsageDescription is "Couch Clicker turns your speech into
   text to type on your TV."
-- The microphone is off until the user taps the button, and recognition is
-  started with continuous: false, so it stops after a single phrase. There is no
-  background listening and no always-on microphone.
-- The feature is entirely optional. The text field directly below it does the
-  same job from the keyboard, and the rest of the app does not touch the
-  microphone.
-- Neither the audio nor the transcript is sent to the developer, logged, or
-  stored. The app has no server and no analytics. The transcript is shown on
-  screen, sent to the TV on the local network, and held only in component state
-  until the screen is left.
-- The privacy policy at
-  https://malevcode.github.io/couch-clicker/privacy.html has a section headed
-  "Talk to type, and what Apple does with your voice" that tells users the same
-  thing in plain language.
+- There is no AppTrackingTransparency prompt and no advertising identifier, and
+  voice typing does not change that.
 
 ABOUT THE SELF-SIGNED CERTIFICATE HELPER
 
@@ -151,16 +148,12 @@ In more detail, since this is the part most likely to raise a question:
 
 PRIVACY
 
-The developer collects nothing. The only data the app writes is the chosen TV's
-address and pairing token, plus the user's Customize preferences, all kept in
-the app's own sandbox on the device via AsyncStorage so the app can reconnect
-and look the way the user left it. None of that leaves the phone. There is no
-analytics SDK and no advertising SDK in the build.
-
-The single exception is voice typing, described above: when the user taps "Tap
-and talk", Apple's speech recognition may send that audio to Apple. The
-developer never receives it, and it is not used for tracking, advertising, or
-any purpose other than producing the text the user asked to type on their TV.
+Nothing is collected. The only data the app writes is the chosen TV's address
+and pairing token, plus the user's Customize preferences, kept in the app's own
+sandbox on the device via AsyncStorage so the app can reconnect and look the way
+the user left it. That never leaves the phone. Voice typing is on-device only
+and transmits nothing, as described above. There is no analytics SDK and no
+advertising SDK in the build.
 
 TRADEMARKS
 

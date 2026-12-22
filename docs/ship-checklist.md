@@ -30,7 +30,7 @@ adds nothing to it.
 - Launch screen is the generated `SplashScreen.storyboard`.
 - `NSLocalNetworkUsageDescription` reworded to name the purpose plainly:
   "Couch Clicker looks for your TV on your Wi-Fi network and sends it remote
-  control commands. Those commands stay on your network."
+  control commands. Nothing is sent outside your network."
 - `ITSAppUsesNonExemptEncryption` set to `false`.
 - `supportsTablet` turned off. The app is portrait-only and has never been
   tested on an iPad, and claiming iPad support would both invite a layout
@@ -277,11 +277,10 @@ All the text is drafted in `docs/app-store-listing.md`. Paste it in:
 - Support URL and Privacy Policy URL from step 3
 - Category: **Utilities** primary, **Entertainment** secondary
 - **App Privacy**: "Do you collect data?" **No**, then **Data Not Collected**,
-  every data type left unchecked. The sponsor buttons change nothing here:
-  there is no ad SDK. Voice typing does need a moment's thought, because audio
-  can go to Apple: the reasoning, and the conservative alternative answer, are
-  in the **App Privacy** section of `docs/app-store-listing.md`. Read that
-  before you fill this in.
+  every data type left unchecked. Neither the sponsor buttons nor voice typing
+  change this: there is no ad SDK, and voice typing is on-device only and
+  transmits nothing. See the **App Privacy** section of
+  `docs/app-store-listing.md`.
 - **Age Rating**: **None** to everything, which gives **4+**. Say **No** to
   the Advertising Identifier (IDFA) question at submission.
 - **Content rights**: the app contains no third-party content. The sponsor

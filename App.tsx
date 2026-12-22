@@ -334,6 +334,20 @@ function Trackpad({ tap }: { tap: (k: Key) => void }) {
   );
 }
 
+// Shown when the phone cannot turn speech into text by itself. Couch Clicker
+// does not offer to send the audio to Apple instead, so the keyboard is the
+// answer.
+const NO_ON_DEVICE_MSG =
+  'This iPhone cannot turn speech into text on its own for English, and Couch Clicker will not send your voice anywhere else. Type it with the keyboard below instead.';
+
+// iOS reports the refusal as 'not-allowed' with its own wording, the same code
+// it uses for a denied permission. We only ask after permission was granted, so
+// either the message names the cause or the code is all we have to go on.
+function noOnDevice(e: { error: string; message?: string }): boolean {
+  if (/on-device/i.test(e.message ?? '')) return true;
+  return e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'language-not-supported';
+}
+
 function Typer({ tv, tap }: { tv: Tv; tap: (k: Key) => void }) {
   const [text, setText] = useState('');
   const [listening, setListening] = useState(false);
@@ -365,8 +379,13 @@ function Typer({ tv, tap }: { tv: Tv; tap: (k: Key) => void }) {
   useSpeechRecognitionEvent('end', () => setListening(false));
   useSpeechRecognitionEvent('error', (e) => {
     setListening(false);
-    if (e.error === 'no-speech') setVoiceMsg('Did not hear anything. Tap and try again.');
-    else if (e.error !== 'aborted') setVoiceMsg(`Voice problem (${e.error}). Check mic and speech permissions in Settings.`);
+    if (e.error === 'aborted') return;
+    if (e.error === 'no-speech') { setVoiceMsg('Did not hear anything. Tap and try again.'); return; }
+    // iOS refuses before it records anything when it cannot transcribe on the
+    // phone itself. We asked for permission above and it was granted, so a
+    // 'not-allowed' here is that refusal and not a permissions problem.
+    if (noOnDevice(e)) { setVoiceMsg(NO_ON_DEVICE_MSG); return; }
+    setVoiceMsg(`Voice problem (${e.error}). Check mic and speech permissions in Settings.`);
   });
 
   const toggleMic = async () => {
@@ -376,7 +395,17 @@ function Typer({ tv, tap }: { tv: Tv; tap: (k: Key) => void }) {
     const perm = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
     if (!perm.granted) { setVoiceMsg('Allow microphone and speech recognition in Settings to use voice.'); return; }
     setListening(true);
-    ExpoSpeechRecognitionModule.start({ lang: 'en-US', interimResults: false, continuous: false });
+    // requiresOnDeviceRecognition keeps the audio on the phone. Without it iOS
+    // is free to send what you say to Apple to transcribe, which is exactly
+    // what we promise not to do. If the phone cannot manage it for this
+    // language, start() fails and the error handler above says to type instead.
+    // There is deliberately no fallback: never quietly use Apple's servers.
+    ExpoSpeechRecognitionModule.start({
+      lang: 'en-US',
+      interimResults: false,
+      continuous: false,
+      requiresOnDeviceRecognition: true,
+    });
   };
 
   return (

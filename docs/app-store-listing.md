@@ -55,7 +55,7 @@ WHAT YOU GET
 - A full button remote: a navigation ring with OK in the middle, Home, Back, Menu, play, pause, rewind, fast forward, volume and mute.
 - A trackpad: swipe to move around, tap to select.
 - A keyboard: type on your phone and the letters land in the TV's search box.
-- Talk to type: tap the microphone, say it out loud, and the words are typed on the TV. It uses the speech recognition built into your iPhone, so there is no account and nothing to buy. It is optional, and the keyboard does the same job if you would rather not use it.
+- Talk to type: tap the microphone, say it out loud, and the words are typed on the TV. Your voice is turned into text on your iPhone itself and the audio never leaves the phone. It is optional, and the keyboard does the same job if you would rather not use it.
 - One-tap setup: press Find my TV and the app looks for it on your Wi-Fi.
 - It remembers your TV, so the next time you open it, it just connects.
 
@@ -71,9 +71,9 @@ Volume is not available yet, and on-screen typing on Fire TV is still experiment
 
 PRIVATE BY DESIGN
 
-There is no server. Your phone sends each button press straight to your TV across your home network, and that is the whole trip. Couch Clicker has no account, collects nothing about you, and carries no analytics and no advertising. What it saves is which TV you picked and how you like the remote laid out, kept on your phone.
+There is no server. Your phone sends each button press straight to your TV across your home network, and that is the whole trip. Couch Clicker collects nothing, sends nothing off your phone, and carries no analytics and no advertising. What it saves is which TV you picked and how you like the remote laid out, kept on your phone.
 
-One honest exception, because you deserve to know before you tap it: Talk to type hands your voice to Apple's speech recognition, and Apple may transcribe it on their servers rather than on your iPhone. That audio goes to Apple, never to us, and only when you tap the microphone. If you would rather nothing left your phone, use the keyboard instead. The full privacy policy spells this out.
+That includes Talk to type. Your voice is turned into text on the iPhone itself, and the audio is never sent to us, to Apple, or to anyone else. If a phone cannot do that on its own, the app says so and asks you to use the keyboard rather than quietly sending your voice over the internet instead.
 
 A WORD ON THE SPONSORED BUTTONS
 
@@ -145,90 +145,34 @@ sell later: no alcohol, gambling, adult content, or anything that would push
 the rating up. `docs/sponsor.html` states that to prospective sponsors so it
 does not come as a surprise after money has changed hands.
 
-## App Privacy
-
-Voice typing changed this section. Read it rather than clicking through, because
-there is one genuine judgement call in it.
-
-### The answer to give
+## App Privacy: Data Not Collected
 
 1. "Do you or your third-party partners collect data from this app?" **No.**
-2. Leave **every** data type unchecked: contact info, health, financial info,
-   location, sensitive info, contacts, user content, browsing history, search
-   history, identifiers, purchases, usage data, diagnostics.
+2. That is the whole questionnaire. Leave **every** data type unchecked:
+   contact info, health, financial info, location, sensitive info, contacts,
+   user content, browsing history, search history, identifiers, purchases,
+   usage data, diagnostics.
 3. At submission, the Advertising Identifier (IDFA) question: **No.**
 
-The resulting label reads **Data Not Collected**.
+This is accurate for the shipped build. The app has no server, no analytics SDK,
+and no ad SDK. The only things written anywhere are the chosen TV's address and
+pairing token and the user's Customize preferences, stored in the app's own
+sandbox on the phone via AsyncStorage, which Apple does not count as collection
+because they never leave the device.
 
-### Why that is still the right answer with voice typing in the app
+### Why voice typing does not change this answer
 
-Apple defines "collect" as transmitting data off the device in a way that lets
-**you or your third-party partners** access it for longer than it takes to
-service the request in real time. Measured against that definition:
+Audio Data under User Content would have to be declared if the app sent voice
+off the device. It does not. `App.tsx` starts recognition with
+`requiresOnDeviceRecognition: true`, so iOS transcribes on the phone and makes
+no network request, and when a device cannot do that the app shows a message
+asking the user to type instead rather than falling back to network
+recognition. Nothing is transmitted, so nothing is collected, and the
+questionnaire stays a straight **No**.
 
-- The developer never receives the audio or the transcript. There is no server,
-  no analytics, and no logging, so there is nothing for the developer to access
-  at any point.
-- The app bundles no speech engine and no third-party recognition SDK. It calls
-  Apple's own Speech framework. Apple here is the platform processing the
-  request on the user's behalf, not a third-party partner of the developer.
-- The audio is used for one thing, in real time: producing the text the user
-  asked to type on their TV. It is not used for tracking, advertising,
-  marketing, or anything unrelated to the feature the user tapped.
-- Nothing about it is linked to an identity, because the app has no accounts and
-  no identifiers.
-
-So nothing is collected **by the developer**, which is what the questionnaire
-asks about.
-
-### The judgement call, stated plainly
-
-This is not black and white, and it is worth knowing where the grey is. Audio
-does leave the device and go to Apple. "Audio Data" is a real category in
-Apple's questionnaire, under **User Content**. A reviewer who reads the
-questionnaire strictly could take the view that an app whose feature sends voice
-to a server should say so on the label, even when the server is Apple's.
-
-The common practice across apps using SFSpeechRecognizer is to declare **Data
-Not Collected**, and the definition above supports it. That is the recommended
-answer and the one to go with.
-
-**If you would rather be conservative**, or if Apple ever raises it, the
-over-declaring answer costs very little and is easy to switch to:
-
-1. "Do you or your third-party partners collect data from this app?" **Yes.**
-2. Check **User Content > Audio Data**, and nothing else.
-3. Purpose: **App Functionality** only. Not Analytics, not Product
-   Personalization, not Advertising.
-4. "Is this data linked to the user's identity?" **No.**
-5. "Is this data used for tracking?" **No.**
-
-That produces a label reading "Data Not Linked to You: Audio Data", with "Data
-Used to Track You: None". It is a mild label and it will not cost downloads.
-Switching between these two answers is a metadata change at any time and needs
-no new build, so this is not a decision you are locked into.
-
-### The way to remove the ambiguity entirely
-
-`App.tsx` starts recognition without setting `requiresOnDeviceRecognition`,
-which defaults to `false` (see
-`node_modules/expo-speech-recognition/ios/SpeechRecognitionOptions.swift`). That
-default is exactly why audio can go to Apple.
-
-Setting it to `true` forces iOS to transcribe on the device, and then no audio
-leaves the phone at all, the original "nothing ever leaves your network" claim
-becomes true again, and the privacy question disappears. The trade-off is real:
-on-device recognition is not supported on every device and language, so the
-feature would need a fallback path, and accuracy is usually a little lower than
-the server model. That is a code change and a decision, so it has been flagged
-rather than made.
-
-### Unchanged
-
-The app still has no server, no analytics SDK, and no ad SDK. The only things
-written anywhere are the chosen TV's address and pairing token and the user's
-Customize preferences, stored in the app's own sandbox via AsyncStorage, which
-Apple does not count as collection because they never leave the device.
+Keep that flag in mind if voice typing is ever touched again. Dropping it would
+silently send user audio to Apple and would make this section, the privacy
+policy, and the App Review notes all untrue at once.
 
 ## Export compliance
 
